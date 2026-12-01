@@ -1,0 +1,12 @@
+{
+  "name": "factory-probe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aufgabenliste, Testprojekt für den Probelauf der Software-Factory",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test src/"
+  },
+  "engines": { "node": ">=22" }
+}

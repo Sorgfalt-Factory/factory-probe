@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Aufgabenliste</title></head>
+<body>
+  <h1>Aufgabenliste</h1>
+  <form id="neu"><input id="titel" placeholder="Neue Aufgabe" maxlength="200"> <button>Hinzufügen</button></form>
+  <p id="meldung" role="status"></p>
+  <ul id="liste"></ul>
+  <script>
+    const liste = document.getElementById("liste");
+    const meldung = document.getElementById("meldung");
+    function zeigen(aufgaben) {
+      liste.replaceChildren(...aufgaben.map((a) => {
+        const li = document.createElement("li");
+        li.textContent = a.titel + " ";
+        const b = document.createElement("button");
+        b.textContent = "Entfernen";
+        b.onclick = () => senden("DELETE", "/api/aufgaben/" + a.id);
+        li.append(b);
+        return li;
+      }));
+    }
+    async function senden(methode, pfad, daten) {
+      try {
+        const r = await fetch(pfad, { method: methode, headers: { "content-type": "application/json" }, body: daten ? JSON.stringify(daten) : undefined });
+        const inhalt = await r.json();
+        if (!r.ok) { meldung.textContent = "Fehler: " + inhalt.fehler; return; }
+        meldung.textContent = "";
+        zeigen(inhalt);
+      } catch {
+        meldung.textContent = "Fehler: Server nicht erreichbar";
+      }
+    }
+    document.getElementById("neu").onsubmit = (e) => {
+      e.preventDefault();
+      senden("POST", "/api/aufgaben", { titel: document.getElementById("titel").value });
+    };
+    senden("GET", "/api/aufgaben");
+  </script>
+</body>
+</html>

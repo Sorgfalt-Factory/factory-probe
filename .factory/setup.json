@@ -1,0 +1,7 @@
+{
+  "install": "npm ci",
+  "dev": "node src/server.js",
+  "checks": {
+    "test": "npm test"
+  }
+}
