@@ -4,6 +4,6 @@
 |---|---|---|
 | PROJ-1 | Aufgaben als erledigt abhaken | Approved |
 | PROJ-3 | Aufgaben umbenennen | Approved |
-| PROJ-6 | Hinweis bei leerer Liste | Architected |
+| PROJ-6 | Hinweis bei leerer Liste | Approved |
 
 Nächste freie ID: PROJ-7
