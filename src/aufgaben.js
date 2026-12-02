@@ -16,10 +16,14 @@ function titelPruefen(titel) {
   return t;
 }
 
-/** Neue Aufgabe anlegen. Leerer oder zu langer Titel wird abgelehnt. Neue Aufgaben sind offen. */
-export function neueAufgabe(liste, titel) {
+/**
+ * Neue Aufgabe anlegen. Leerer oder zu langer Titel wird abgelehnt. Neue Aufgaben sind offen.
+ * `bisherHoechste` ist die höchste je vergebene Nummer, auch von schon entfernten Aufgaben.
+ * So wird eine Nummer nie zweimal vergeben.
+ */
+export function neueAufgabe(liste, titel, bisherHoechste = 0) {
   const t = titelPruefen(titel);
-  const id = liste.reduce((max, a) => Math.max(max, a.id), 0) + 1;
+  const id = liste.reduce((max, a) => Math.max(max, a.id), bisherHoechste) + 1;
   return [...liste, { id, titel: t, erledigt: false }];
 }
 

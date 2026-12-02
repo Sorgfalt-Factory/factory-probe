@@ -19,6 +19,7 @@ async function koerper(req) {
 /** Erzeugt einen Anfrage-Verarbeiter mit eigener, leerer Liste. */
 export function erstelleApp() {
   let liste = [];
+  let hoechsteNummer = 0; // höchste je vergebene Nummer, bleibt nach dem Entfernen erhalten
   return async (req, res) => {
     try {
       if (req.method === "GET" && req.url === "/") {
@@ -27,7 +28,8 @@ export function erstelleApp() {
       }
       if (req.method === "GET" && req.url === "/api/aufgaben") return json(res, 200, liste);
       if (req.method === "POST" && req.url === "/api/aufgaben") {
-        liste = neueAufgabe(liste, (await koerper(req)).titel);
+        liste = neueAufgabe(liste, (await koerper(req)).titel, hoechsteNummer);
+        hoechsteNummer = liste[liste.length - 1].id;
         return json(res, 201, liste);
       }
       const m = req.url?.match(/^\/api\/aufgaben\/(\d+)$/);
