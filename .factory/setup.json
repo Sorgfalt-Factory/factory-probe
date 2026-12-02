@@ -3,5 +3,6 @@
   "dev": "node src/server.js",
   "checks": {
     "test": "npm test"
-  }
+  },
+  "preview": "node src/server.js"
 }
