@@ -7,6 +7,7 @@
   <style>
     #liste li.erledigt .titel { text-decoration: line-through; color: #666; }
     #liste label { cursor: pointer; }
+    #liste .titel { cursor: text; }
   </style>
 </head>
 <body>
@@ -35,16 +36,55 @@
           const ok = await senden("POST", "/api/aufgaben/" + a.id + "/umschalten");
           if (!ok) kaestchen.checked = !kaestchen.checked;
         };
+        kaestchen.setAttribute("aria-label", "Erledigt: " + a.titel);
         const titel = document.createElement("span");
         titel.className = "titel";
         titel.textContent = a.titel;
-        label.append(kaestchen, " ", titel);
+        titel.title = "Doppelklick zum Umbenennen";
+        titel.ondblclick = () => umbenennen(a, titel);
+        label.append(kaestchen);
         const b = document.createElement("button");
         b.textContent = "Entfernen";
         b.onclick = () => senden("DELETE", "/api/aufgaben/" + a.id);
-        li.append(label, " ", b);
+        li.append(label, " ", titel, " ", b);
         return li;
       }));
+    }
+    function umbenennen(a, titel) {
+      const feld = document.createElement("input");
+      feld.className = "umbenennen";
+      feld.value = a.titel;
+      feld.maxLength = 200;
+      feld.setAttribute("aria-label", "Neuer Titel");
+      let fertig = false;
+      const zurueck = () => { if (feld.isConnected) feld.replaceWith(titel); };
+      feld.onkeydown = async (e) => {
+        if (fertig) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          fertig = true;
+          meldung.textContent = "";
+          zurueck();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          fertig = true;
+          if (feld.value.trim() === "") {
+            zurueck();
+            meldung.textContent = "Der Titel darf nicht leer sein. Der alte Titel bleibt.";
+            return;
+          }
+          const ok = await senden("PATCH", "/api/aufgaben/" + a.id, { titel: feld.value });
+          if (!ok) zurueck();
+        }
+      };
+      feld.onblur = () => {
+        if (fertig) return;
+        fertig = true;
+        zurueck();
+      };
+      titel.replaceWith(feld);
+      feld.focus();
+      feld.select();
     }
     async function senden(methode, pfad, daten) {
       try {

@@ -46,3 +46,23 @@ test("PROJ-1 Schnittstelle: Anlegen, Umschalten, Fehler bei unbekannter Nummer",
   assert.equal(r.inhalt[0].erledigt, false, "AK-3");
   assert.equal(r.inhalt.length, 2);
 });
+
+test("PROJ-3 Schnittstelle: Umbenennen, leerer Titel, unbekannte Nummer", async () => {
+  const start = (await anfrage("GET", "/api/aufgaben")).inhalt;
+  const id = start[0].id;
+
+  let r = await anfrage("PATCH", "/api/aufgaben/" + id, { titel: "Mulde größer bestellen" });
+  assert.equal(r.status, 200, "AK-2");
+  assert.equal(r.inhalt.find((a) => a.id === id).titel, "Mulde größer bestellen", "AK-2 neuer Titel");
+  assert.deepEqual(r.inhalt.map((a) => a.id), start.map((a) => a.id), "AK-2 Nummern bleiben");
+
+  const vorher = (await anfrage("GET", "/api/aufgaben")).inhalt;
+  r = await anfrage("PATCH", "/api/aufgaben/" + id, { titel: "   " });
+  assert.equal(r.status, 400, "AK-3");
+  assert.equal(r.inhalt.fehler, "Titel fehlt");
+  assert.deepEqual((await anfrage("GET", "/api/aufgaben")).inhalt, vorher, "AK-3 alter Titel bleibt");
+
+  r = await anfrage("PATCH", "/api/aufgaben/99", { titel: "X" });
+  assert.equal(r.status, 404);
+  assert.equal(r.inhalt.fehler, "Aufgabe nicht gefunden");
+});

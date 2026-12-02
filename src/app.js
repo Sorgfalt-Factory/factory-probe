@@ -1,6 +1,6 @@
 // Verarbeitung der Anfragen: liefert die Seite aus public/ und hält die Liste im Speicher.
 import { readFile } from "node:fs/promises";
-import { neueAufgabe, aufgabeEntfernen, aufgabeUmschalten, AufgabeNichtGefunden } from "./aufgaben.js";
+import { neueAufgabe, aufgabeEntfernen, aufgabeUmschalten, aufgabeUmbenennen, AufgabeNichtGefunden } from "./aufgaben.js";
 
 function json(res, code, daten) {
   res.writeHead(code, { "content-type": "application/json; charset=utf-8" });
@@ -33,6 +33,10 @@ export function erstelleApp() {
       const m = req.url?.match(/^\/api\/aufgaben\/(\d+)$/);
       if (req.method === "DELETE" && m) {
         liste = aufgabeEntfernen(liste, Number(m[1]));
+        return json(res, 200, liste);
+      }
+      if (req.method === "PATCH" && m) {
+        liste = aufgabeUmbenennen(liste, Number(m[1]), (await koerper(req)).titel);
         return json(res, 200, liste);
       }
       const u = req.url?.match(/^\/api\/aufgaben\/(\d+)\/umschalten$/);

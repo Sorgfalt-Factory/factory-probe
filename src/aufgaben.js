@@ -8,11 +8,17 @@ export class AufgabeNichtGefunden extends Error {
   }
 }
 
-/** Neue Aufgabe anlegen. Leerer oder zu langer Titel wird abgelehnt. Neue Aufgaben sind offen. */
-export function neueAufgabe(liste, titel) {
+/** Titel bereinigen und prüfen: Rand-Leerzeichen weg, leer oder über 200 Zeichen wird abgelehnt. */
+function titelPruefen(titel) {
   const t = String(titel ?? "").trim();
   if (t === "") throw new Error("Titel fehlt");
   if (t.length > 200) throw new Error("Titel zu lang");
+  return t;
+}
+
+/** Neue Aufgabe anlegen. Leerer oder zu langer Titel wird abgelehnt. Neue Aufgaben sind offen. */
+export function neueAufgabe(liste, titel) {
+  const t = titelPruefen(titel);
   const id = liste.reduce((max, a) => Math.max(max, a.id), 0) + 1;
   return [...liste, { id, titel: t, erledigt: false }];
 }
@@ -26,4 +32,11 @@ export function aufgabeEntfernen(liste, id) {
 export function aufgabeUmschalten(liste, id) {
   if (!liste.some((a) => a.id === id)) throw new AufgabeNichtGefunden();
   return liste.map((a) => (a.id === id ? { ...a, erledigt: !a.erledigt } : a));
+}
+
+/** Titel einer Aufgabe ändern. Nummer und Zustand bleiben. Unbekannte Nummer wirft AufgabeNichtGefunden. */
+export function aufgabeUmbenennen(liste, id, titel) {
+  if (!liste.some((a) => a.id === id)) throw new AufgabeNichtGefunden();
+  const t = titelPruefen(titel);
+  return liste.map((a) => (a.id === id ? { ...a, titel: t } : a));
 }
