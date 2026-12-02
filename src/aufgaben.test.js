@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { neueAufgabe, aufgabeEntfernen, aufgabeUmschalten, AufgabeNichtGefunden } from "./aufgaben.js";
+import { neueAufgabe, aufgabeEntfernen, aufgabeUmschalten, aufgabeUmbenennen, AufgabeNichtGefunden } from "./aufgaben.js";
 
 test("neue Aufgabe bekommt die nächste Nummer", () => {
   const l = neueAufgabe(neueAufgabe([], "Mulde bestellen"), "Fahrer anrufen");
@@ -42,4 +42,26 @@ test("PROJ-1 AK-4: unbekannte Nummer wirft deutschen Fehler", () => {
   const l = neueAufgabe([], "A");
   assert.throws(() => aufgabeUmschalten(l, 99), AufgabeNichtGefunden);
   assert.throws(() => aufgabeUmschalten(l, 99), /Aufgabe nicht gefunden/);
+});
+
+test("PROJ-3 AK-2: Umbenennen ändert nur den Titel, Nummer und Zustand bleiben", () => {
+  const l = aufgabeUmschalten(neueAufgabe(neueAufgabe([], "Mulde bestelen"), "B"), 1);
+  const neu = aufgabeUmbenennen(l, 1, "  Mulde bestellen  ");
+  assert.deepEqual(neu, [
+    { id: 1, titel: "Mulde bestellen", erledigt: true },
+    { id: 2, titel: "B", erledigt: false },
+  ]);
+  assert.equal(l[0].titel, "Mulde bestelen", "alte Liste bleibt unverändert");
+});
+
+test("PROJ-3 AK-3: leerer Titel wird abgelehnt, zu langer auch", () => {
+  const l = neueAufgabe([], "A");
+  assert.throws(() => aufgabeUmbenennen(l, 1, "   "), /Titel fehlt/);
+  assert.throws(() => aufgabeUmbenennen(l, 1, ""), /Titel fehlt/);
+  assert.throws(() => aufgabeUmbenennen(l, 1, "x".repeat(201)), /Titel zu lang/);
+  assert.equal(aufgabeUmbenennen(l, 1, "x".repeat(200))[0].titel.length, 200);
+});
+
+test("PROJ-3: unbekannte Nummer wirft deutschen Fehler", () => {
+  assert.throws(() => aufgabeUmbenennen(neueAufgabe([], "A"), 99, "B"), AufgabeNichtGefunden);
 });
