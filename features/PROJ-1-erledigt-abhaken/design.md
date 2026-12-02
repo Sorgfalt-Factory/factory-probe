@@ -45,3 +45,6 @@ Ja, weil die Liste schon heute auf dem Server liegt und der Zustand dort gelten 
 ## Entscheidungslog
 - **Entscheidung:** eigener Befehl „umschalten“ | **Alternative:** Zustand mit PATCH ausdrücklich setzen | **Abwägung:** Die Spec spricht nur vom Umschalten, ein Befehl ohne Eingabe hat weniger Fehlerquellen (02.12.2026)
 - **Entscheidung:** Server-Verarbeitung nach `src/app.js` auslagern | **Alternative:** nur die reine Logik testen | **Abwägung:** AK-4 verlangt eine Antwort des Servers, die sollte ein Test wirklich prüfen (02.12.2026)
+
+## Umsetzung
+Gebaut wie geplant. Neu sind die Funktion „umschalten“ in `src/aufgaben.js`, die Verarbeitung der Anfragen in `src/app.js` (vorher in `src/server.js`) und Kästchen, Durchstreichung und Zählanzeige in `public/index.html`. Keine Abweichung vom Plan.
