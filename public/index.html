@@ -1,22 +1,48 @@
 <!doctype html>
 <html lang="de">
-<head><meta charset="utf-8"><title>Aufgabenliste</title></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aufgabenliste</title>
+  <style>
+    #liste li.erledigt .titel { text-decoration: line-through; color: #666; }
+    #liste label { cursor: pointer; }
+  </style>
+</head>
 <body>
   <h1>Aufgabenliste</h1>
-  <form id="neu"><input id="titel" placeholder="Neue Aufgabe" maxlength="200"> <button>Hinzufügen</button></form>
+  <form id="neu"><input id="titel" placeholder="Neue Aufgabe" maxlength="200" aria-label="Neue Aufgabe"> <button>Hinzufügen</button></form>
   <p id="meldung" role="status"></p>
+  <p id="zaehler" aria-live="polite"></p>
   <ul id="liste"></ul>
   <script>
     const liste = document.getElementById("liste");
     const meldung = document.getElementById("meldung");
+    const zaehler = document.getElementById("zaehler");
     function zeigen(aufgaben) {
+      const erledigt = aufgaben.filter((a) => a.erledigt).length;
+      zaehler.textContent = aufgaben.length === 0
+        ? "Noch keine Aufgaben"
+        : erledigt + " von " + aufgaben.length + " erledigt";
       liste.replaceChildren(...aufgaben.map((a) => {
         const li = document.createElement("li");
-        li.textContent = a.titel + " ";
+        if (a.erledigt) li.classList.add("erledigt");
+        const label = document.createElement("label");
+        const kaestchen = document.createElement("input");
+        kaestchen.type = "checkbox";
+        kaestchen.checked = Boolean(a.erledigt);
+        kaestchen.onchange = async () => {
+          const ok = await senden("POST", "/api/aufgaben/" + a.id + "/umschalten");
+          if (!ok) kaestchen.checked = !kaestchen.checked;
+        };
+        const titel = document.createElement("span");
+        titel.className = "titel";
+        titel.textContent = a.titel;
+        label.append(kaestchen, " ", titel);
         const b = document.createElement("button");
         b.textContent = "Entfernen";
         b.onclick = () => senden("DELETE", "/api/aufgaben/" + a.id);
-        li.append(b);
+        li.append(label, " ", b);
         return li;
       }));
     }
@@ -24,11 +50,13 @@
       try {
         const r = await fetch(pfad, { method: methode, headers: { "content-type": "application/json" }, body: daten ? JSON.stringify(daten) : undefined });
         const inhalt = await r.json();
-        if (!r.ok) { meldung.textContent = "Fehler: " + inhalt.fehler; return; }
+        if (!r.ok) { meldung.textContent = "Fehler: " + inhalt.fehler; return false; }
         meldung.textContent = "";
         zeigen(inhalt);
+        return true;
       } catch {
         meldung.textContent = "Fehler: Server nicht erreichbar";
+        return false;
       }
     }
     document.getElementById("neu").onsubmit = (e) => {
