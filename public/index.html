@@ -13,6 +13,7 @@
 <body>
   <h1>Aufgabenliste</h1>
   <form id="neu"><input id="titel" placeholder="Neue Aufgabe" maxlength="200" aria-label="Neue Aufgabe"> <button>Hinzufügen</button></form>
+  <p id="leer" hidden>Noch keine Aufgaben. Leg oben die erste an.</p>
   <p id="meldung" role="status"></p>
   <p id="zaehler" aria-live="polite"></p>
   <ul id="liste"></ul>
@@ -20,8 +21,10 @@
     const liste = document.getElementById("liste");
     const meldung = document.getElementById("meldung");
     const zaehler = document.getElementById("zaehler");
+    const leer = document.getElementById("leer");
     function zeigen(aufgaben) {
       const erledigt = aufgaben.filter((a) => a.erledigt).length;
+      leer.hidden = aufgaben.length !== 0;
       zaehler.textContent = aufgaben.length === 0
         ? "Noch keine Aufgaben"
         : erledigt + " von " + aufgaben.length + " erledigt";
