@@ -65,3 +65,8 @@ test("PROJ-3 AK-3: leerer Titel wird abgelehnt, zu langer auch", () => {
 test("PROJ-3: unbekannte Nummer wirft deutschen Fehler", () => {
   assert.throws(() => aufgabeUmbenennen(neueAufgabe([], "A"), 99, "B"), AufgabeNichtGefunden);
 });
+
+test("#15: neue Aufgabe zählt ab der höchsten je vergebenen Nummer weiter", () => {
+  assert.deepEqual(neueAufgabe([{ id: 1, titel: "A", erledigt: false }], "C", 2).map((a) => a.id), [1, 3]);
+  assert.deepEqual(neueAufgabe([], "D", 3).map((a) => a.id), [4]);
+});

@@ -67,6 +67,33 @@ test("PROJ-3 Schnittstelle: Umbenennen, leerer Titel, unbekannte Nummer", async 
   assert.equal(r.inhalt.fehler, "Aufgabe nicht gefunden");
 });
 
+test("#15: Nummer einer entfernten Aufgabe wird nie wieder vergeben", async () => {
+  const eigener = createServer(erstelleApp());
+  await new Promise((fertig) => eigener.listen(0, "127.0.0.1", fertig));
+  const adresse = "http://127.0.0.1:" + eigener.address().port;
+  const senden = async (methode, pfad, daten) =>
+    (await fetch(adresse + pfad, {
+      method: methode,
+      headers: { "content-type": "application/json" },
+      body: daten ? JSON.stringify(daten) : undefined,
+    })).json();
+  try {
+    await senden("POST", "/api/aufgaben", { titel: "A" });
+    await senden("POST", "/api/aufgaben", { titel: "B" });
+    await senden("DELETE", "/api/aufgaben/2");
+    const liste = await senden("POST", "/api/aufgaben", { titel: "C" });
+    assert.deepEqual(liste.map((a) => [a.id, a.titel]), [[1, "A"], [3, "C"]]);
+
+    // Auch wenn alle Aufgaben entfernt wurden, geht die Zählung weiter.
+    await senden("DELETE", "/api/aufgaben/1");
+    await senden("DELETE", "/api/aufgaben/3");
+    const neu = await senden("POST", "/api/aufgaben", { titel: "D" });
+    assert.deepEqual(neu.map((a) => a.id), [4]);
+  } finally {
+    await new Promise((fertig) => eigener.close(fertig));
+  }
+});
+
 test("PROJ-6 Seite: Hinweis bei leerer Liste steht unter dem Formular und ist anfangs versteckt", async () => {
   const r = await fetch(basis + "/");
   const html = await r.text();
