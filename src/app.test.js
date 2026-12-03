@@ -66,3 +66,13 @@ test("PROJ-3 Schnittstelle: Umbenennen, leerer Titel, unbekannte Nummer", async 
   assert.equal(r.status, 404);
   assert.equal(r.inhalt.fehler, "Aufgabe nicht gefunden");
 });
+
+test("PROJ-6 Seite: Hinweis bei leerer Liste steht unter dem Formular und ist anfangs versteckt", async () => {
+  const r = await fetch(basis + "/");
+  const html = await r.text();
+  const formEnde = html.indexOf("</form>");
+  const hinweis = html.indexOf('<p id="leer" hidden>Noch keine Aufgaben. Leg oben die erste an.</p>');
+  assert.ok(formEnde > 0 && hinweis > formEnde, "AK-1 Hinweis direkt unter dem Eingabefeld");
+  assert.ok(html.indexOf("<ul id=\"liste\">") > hinweis, "AK-1 Hinweis vor der Liste");
+  assert.match(html, /leer\.hidden = aufgaben\.length !== 0;/, "AK-2 und AK-3 Hinweis folgt jeder neuen Liste");
+});
